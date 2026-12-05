@@ -1,44 +1,16 @@
-import { useI18n, type StringKey } from "../lib/i18n";
+import { useI18n } from "../lib/i18n";
 import type { UserProfile } from "../types/user";
-import { BloodGroupGrid } from "../components/BloodGroupGrid";
+import { LabStock } from "./LabStock";
+import { NationalHome } from "./NationalHome";
 
-const roleLabel: Record<UserProfile["role"], StringKey> = {
-  lab_tech: "roleLabTech",
-  regional_staff: "roleRegional",
-  national_admin: "roleAdmin",
-};
-
-// Home per role. Slice 3 fills the grid with live stock; slice 8 adds the national map.
-export function RoleHome({ profile }: { profile: UserProfile }) {
+// Sends each role to its home screen.
+export function RoleHome({ profile, uid }: { profile: UserProfile; uid: string }) {
   const { t } = useI18n();
-  const national = profile.role === "national_admin";
 
-  return (
-    <div>
-      <p className="text-sm text-muted">
-        {t(roleLabel[profile.role])}
-        {profile.siteId && (
-          <>
-            {", "}
-            {t("site")} <span className="font-medium text-ink">{profile.siteId}</span>
-          </>
-        )}
-      </p>
-      <h1 className="mt-1 text-3xl font-semibold tracking-tight">{profile.name}</h1>
+  if (profile.role === "national_admin") return <NationalHome />;
 
-      {national ? (
-        <p className="mt-8 max-w-prose rounded-md border border-dashed border-line bg-white p-6 text-muted">
-          {t("nationalSoon")}
-        </p>
-      ) : (
-        <section className="mt-8 max-w-xl">
-          <h2 className="text-lg font-semibold">{t("stockTitle")}</h2>
-          <div className="mt-3">
-            <BloodGroupGrid levels={{}} />
-          </div>
-          <p className="mt-3 text-sm text-muted">{t("stockSoon")}</p>
-        </section>
-      )}
-    </div>
-  );
+  if (!profile.siteId) {
+    return <p className="mx-auto mt-6 max-w-md text-muted">{t("noSite")}</p>;
+  }
+  return <LabStock siteId={profile.siteId} uid={uid} />;
 }

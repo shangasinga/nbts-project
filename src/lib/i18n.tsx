@@ -65,6 +65,53 @@ const strings = {
     fr: "La carte nationale des stocks arrive dans une prochaine version.",
     en: "The national stock map arrives in a later version.",
   },
+
+  bagsAvailable: { fr: "poches disponibles", en: "bags available" },
+  pickGroup: { fr: "Touchez un groupe pour voir ses poches.", en: "Tap a group to see its bags." },
+  bagsOf: { fr: "Poches", en: "Bags" },
+  noBags: { fr: "Aucune poche disponible pour ce groupe.", en: "No bags available in this group." },
+  expiresIn: { fr: "expire dans", en: "expires in" },
+  days: { fr: "j", en: "d" },
+  expired: { fr: "périmée", en: "expired" },
+  wholeBlood: { fr: "Sang total", en: "Whole blood" },
+  redCells: { fr: "Globules rouges", en: "Red cells" },
+  issue: { fr: "Délivrer", en: "Issue" },
+  discard: { fr: "Détruire", en: "Discard" },
+  discardWhy: { fr: "Raison de la destruction", en: "Reason for discarding" },
+  reasonExpired: { fr: "Périmée", en: "Expired" },
+  reasonDamaged: { fr: "Endommagée", en: "Damaged" },
+  reasonColdChain: { fr: "Rupture de la chaîne du froid", en: "Cold chain broken" },
+  cancel: { fr: "Annuler", en: "Cancel" },
+  issuedToast: { fr: "Poche délivrée", en: "Bag issued" },
+  discardedToast: { fr: "Poche détruite", en: "Bag discarded" },
+  expiringSoon: { fr: "Expirent dans 7 jours", en: "Expire within 7 days" },
+  noStockYet: {
+    fr: "Aucun stock enregistré pour ce site. Un administrateur national peut charger les données de démonstration.",
+    en: "No stock recorded for this site yet. A national administrator can load the demo data.",
+  },
+  noSite: {
+    fr: "Votre profil n'a pas de site. Demandez à l'administrateur d'en attribuer un.",
+    en: "Your profile has no site. Ask the administrator to assign one.",
+  },
+  waiting: { fr: "en attente d'envoi", en: "waiting to sync" },
+  loadError: { fr: "Lecture impossible", en: "Could not load" },
+
+  demoTitle: { fr: "Données de démonstration", en: "Demo data" },
+  demoBody: {
+    fr: "Charge 10 régions, 28 sites fictifs et environ 600 poches. Remplace les données de démonstration existantes.",
+    en: "Loads 10 regions, 28 made-up sites and about 600 bags. Replaces any existing demo data.",
+  },
+  demoLoad: { fr: "Charger les données", en: "Load demo data" },
+  demoLoading: { fr: "Chargement", en: "Loading" },
+  demoDone: { fr: "Chargé", en: "Loaded" },
+  nationalTitle: { fr: "Stock national disponible", en: "National available stock" },
+  region: { fr: "Région", en: "Region" },
+  total: { fr: "Total", en: "Total" },
+  shortSites: { fr: "Sites en pénurie", en: "Sites short" },
+  shortHelp: {
+    fr: "Sites en pénurie : moins de 10 poches disponibles. Le tableau se met à jour en direct.",
+    en: "Sites short: fewer than 10 bags available. The table updates live.",
+  },
 } as const;
 
 export type StringKey = keyof typeof strings;

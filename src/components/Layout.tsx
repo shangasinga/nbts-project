@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { LangSwitch, useI18n } from "../lib/i18n";
 import { useAuth } from "../lib/auth";
 import { useOnline } from "../lib/useOnline";
+import { useWaitingWrites } from "../lib/syncQueue";
 import { Wordmark } from "./Wordmark";
 
 // Frame for every signed-in screen.
@@ -9,6 +10,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const auth = useAuth();
   const online = useOnline();
+  const waiting = useWaitingWrites();
 
   return (
     <div className="flex min-h-full flex-col">
@@ -26,6 +28,11 @@ export function Layout({ children }: { children: ReactNode }) {
             >
               <span className={`h-2 w-2 rounded-full ${online ? "bg-ok" : "bg-low"}`} />
               {online ? t("online") : t("offlineShort")}
+              {waiting > 0 && (
+                <span className="font-normal text-muted">
+                  , {waiting} {t("waiting")}
+                </span>
+              )}
             </span>
             <LangSwitch />
             {auth.status !== "loading" && auth.status !== "signed_out" && (

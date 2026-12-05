@@ -32,9 +32,9 @@ Each slice is a small, working step. Notes on what was built and why are in [`do
 | # | Slice | Status |
 | --- | --- | --- |
 | 1 | Project setup and sign-in | Done |
-| 2 | Schemas and seed data | Next |
-| 3 | Stock screen | |
-| 4 | Donate | |
+| 2 | Schemas and seed data | Done |
+| 3 | Stock screen | Done |
+| 4 | Donate | Next |
 | 5 | Test and release | |
 | 6 | Request and transfer | |
 | 7 | Offline mode (PWA) | |

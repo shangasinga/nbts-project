@@ -27,7 +27,7 @@ export default function App() {
           <Route path="*" element={<Pending uid={auth.user.uid} />} />
         ) : (
           <>
-            <Route path="/" element={<RoleHome profile={auth.profile} />} />
+            <Route path="/" element={<RoleHome profile={auth.profile} uid={auth.user.uid} />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </>
         )}
