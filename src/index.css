@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+/* Design tokens. One family (Public Sans: built for public-service interfaces),
+   a cool clinical base, and one deep blood red used only for actions and the mark. */
+@theme {
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-ink: #1a2233;
+  --color-paper: #f6f7f9;
+  --color-line: #dde1e7;
+  --color-muted: #5b6475;
+  --color-plasma: #a4161a;
+  --color-plasma-dark: #86110f;
+  --color-plasma-tint: #fbeaea;
+  --color-ok: #1f7a4d;
+  --color-low: #b7791f;
+}
+
 html,
 body,
 #root {
@@ -7,5 +23,10 @@ body,
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-paper font-sans text-ink antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-plasma);
+  outline-offset: 2px;
 }

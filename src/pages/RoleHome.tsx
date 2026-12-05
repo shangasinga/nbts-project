@@ -1,5 +1,6 @@
 import { useI18n, type StringKey } from "../lib/i18n";
 import type { UserProfile } from "../types/user";
+import { BloodGroupGrid } from "../components/BloodGroupGrid";
 
 const roleLabel: Record<UserProfile["role"], StringKey> = {
   lab_tech: "roleLabTech",
@@ -7,16 +8,37 @@ const roleLabel: Record<UserProfile["role"], StringKey> = {
   national_admin: "roleAdmin",
 };
 
-// Placeholder home per role. Slice 3 replaces lab_tech with the stock grid,
-// slices 4-6 fill regional staff, slice 8 the national map.
+// Home per role. Slice 3 fills the grid with live stock; slice 8 adds the national map.
 export function RoleHome({ profile }: { profile: UserProfile }) {
   const { t } = useI18n();
+  const national = profile.role === "national_admin";
+
   return (
-    <div className="space-y-2">
-      <p className="text-sm text-slate-500">{t(roleLabel[profile.role])}</p>
-      <h1 className="text-2xl font-semibold">{profile.name}</h1>
-      {profile.siteId && <p className="text-slate-700">Site: {profile.siteId}</p>}
-      <p className="mt-6 rounded border border-dashed p-6 text-center text-slate-500">{t("comingSoon")}</p>
+    <div>
+      <p className="text-sm text-muted">
+        {t(roleLabel[profile.role])}
+        {profile.siteId && (
+          <>
+            {", "}
+            {t("site")} <span className="font-medium text-ink">{profile.siteId}</span>
+          </>
+        )}
+      </p>
+      <h1 className="mt-1 text-3xl font-semibold tracking-tight">{profile.name}</h1>
+
+      {national ? (
+        <p className="mt-8 max-w-prose rounded-md border border-dashed border-line bg-white p-6 text-muted">
+          {t("nationalSoon")}
+        </p>
+      ) : (
+        <section className="mt-8 max-w-xl">
+          <h2 className="text-lg font-semibold">{t("stockTitle")}</h2>
+          <div className="mt-3">
+            <BloodGroupGrid levels={{}} />
+          </div>
+          <p className="mt-3 text-sm text-muted">{t("stockSoon")}</p>
+        </section>
+      )}
     </div>
   );
 }

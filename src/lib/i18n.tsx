@@ -1,33 +1,70 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 
-type Lang = "fr" | "en";
+export type Lang = "fr" | "en";
 
 const strings = {
   banner: {
-    fr: "Prototype — données fictives, non affilié au SNTS/NBTS",
-    en: "Prototype — demo data, not affiliated with NBTS",
+    fr: "Prototype avec données fictives. Non affilié au SNTS/NBTS.",
+    en: "Prototype with demo data. Not affiliated with NBTS.",
   },
-  appName: { fr: "Visibilité du sang", en: "Blood Visibility" },
-  signIn: { fr: "Connexion", en: "Sign in" },
+  appName: { fr: "Réseau Sang", en: "Blood Network" },
+
+  heroTitle: {
+    fr: "Chaque poche de sang, visible depuis chaque site.",
+    en: "Every bag of blood, visible from every site.",
+  },
+  heroBody: {
+    fr: "Les banques de sang enregistrent leur stock au fil des mouvements. Hôpitaux, centres régionaux et niveau national voient la même image, même avec une connexion faible.",
+    en: "Blood banks record stock as it moves. Hospitals, regional centres and the national level see the same picture, even on a weak connection.",
+  },
+  gridCaption: { fr: "Exemple de stock d'un site", en: "Example of one site's stock" },
+  levelAvailable: { fr: "Disponible", en: "Available" },
+  levelLow: { fr: "Faible", en: "Low" },
+  levelNone: { fr: "Épuisé", en: "None" },
+
+  signInTitle: { fr: "Connexion", en: "Sign in" },
+  signInHelp: {
+    fr: "Utilisez le numéro enregistré par l'administrateur de votre site.",
+    en: "Use the phone number your site administrator registered.",
+  },
   phoneLabel: { fr: "Numéro de téléphone", en: "Phone number" },
   sendCode: { fr: "Recevoir le code", en: "Send code" },
-  codeLabel: { fr: "Code reçu par SMS", en: "Code received by SMS" },
-  verify: { fr: "Valider", en: "Verify" },
-  orAdmin: { fr: "Administrateurs nationaux", en: "National admins" },
-  google: { fr: "Continuer avec Google", en: "Continue with Google" },
-  signOut: { fr: "Déconnexion", en: "Sign out" },
-  pendingTitle: { fr: "Compte en attente", en: "Account pending" },
-  pendingBody: {
-    fr: "Votre compte n'a pas encore de rôle. Envoyez cet identifiant à l'administrateur :",
-    en: "Your account has no role yet. Send this ID to the administrator:",
-  },
+  sending: { fr: "Envoi…", en: "Sending…" },
+  codeTitle: { fr: "Entrez le code", en: "Enter the code" },
+  codeHelp: { fr: "Code à 6 chiffres envoyé au", en: "6-digit code sent to" },
+  codeLabel: { fr: "Code de vérification", en: "Verification code" },
+  verify: { fr: "Se connecter", en: "Sign in" },
+  verifying: { fr: "Vérification…", en: "Checking…" },
+  changeNumber: { fr: "Changer de numéro", en: "Change number" },
+  adminTitle: { fr: "Administrateurs nationaux", en: "National administrators" },
+  google: { fr: "Se connecter avec Google", en: "Sign in with Google" },
+
+  signOut: { fr: "Se déconnecter", en: "Sign out" },
   online: { fr: "En ligne", en: "Online" },
-  offline: { fr: "Hors ligne", en: "Offline" },
+  offline: { fr: "Hors ligne, les saisies seront envoyées plus tard", en: "Offline, entries will be sent later" },
+  offlineShort: { fr: "Hors ligne", en: "Offline" },
+
+  pendingTitle: { fr: "Votre compte attend un rôle", en: "Your account is waiting for a role" },
+  pendingBody: {
+    fr: "Envoyez cet identifiant à l'administrateur. L'application s'ouvrira dès que votre rôle sera attribué.",
+    en: "Send this ID to your administrator. The app opens as soon as your role is assigned.",
+  },
+  copy: { fr: "Copier", en: "Copy" },
+  copied: { fr: "Copié", en: "Copied" },
+
   roleLabTech: { fr: "Technicien de laboratoire", en: "Lab technician" },
   roleRegional: { fr: "Centre régional", en: "Regional centre" },
-  roleAdmin: { fr: "Administrateur national", en: "National admin" },
-  comingSoon: { fr: "Écran prévu dans la prochaine étape.", en: "Screen coming in a later slice." },
-  error: { fr: "Une erreur est survenue", en: "Something went wrong" },
+  roleAdmin: { fr: "Administration nationale", en: "National administration" },
+  site: { fr: "Site", en: "Site" },
+  stockTitle: { fr: "Stock du site", en: "Site stock" },
+  stockSoon: {
+    fr: "Le stock réel s'affichera ici dans la prochaine version.",
+    en: "Live stock appears here in the next version.",
+  },
+  nationalSoon: {
+    fr: "La carte nationale des stocks arrive dans une prochaine version.",
+    en: "The national stock map arrives in a later version.",
+  },
 } as const;
 
 export type StringKey = keyof typeof strings;
@@ -46,6 +83,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   });
   const change = (l: Lang) => {
     setLang(l);
+    document.documentElement.lang = l;
     try {
       localStorage.setItem("lang", l);
     } catch {
@@ -57,3 +95,19 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 }
 
 export const useI18n = () => useContext(I18n);
+
+export function LangSwitch({ onDark = false }: { onDark?: boolean }) {
+  const { lang, setLang } = useI18n();
+  const base = "rounded px-2 py-1 text-xs font-medium";
+  const on = onDark ? "bg-white/15 text-white" : "bg-ink text-white";
+  const off = onDark ? "text-white/60 hover:text-white" : "text-muted hover:text-ink";
+  return (
+    <div className="inline-flex gap-0.5" role="group" aria-label="Language">
+      {(["fr", "en"] as const).map((l) => (
+        <button key={l} className={`${base} ${lang === l ? on : off}`} aria-pressed={lang === l} onClick={() => setLang(l)}>
+          {l === "fr" ? "Français" : "English"}
+        </button>
+      ))}
+    </div>
+  );
+}

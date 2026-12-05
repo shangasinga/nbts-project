@@ -1,42 +1,47 @@
 import type { ReactNode } from "react";
-import { useI18n } from "../lib/i18n";
+import { LangSwitch, useI18n } from "../lib/i18n";
 import { useAuth } from "../lib/auth";
 import { useOnline } from "../lib/useOnline";
+import { Wordmark } from "./Wordmark";
 
+// Frame for every signed-in screen.
 export function Layout({ children }: { children: ReactNode }) {
-  const { t, lang, setLang } = useI18n();
+  const { t } = useI18n();
   const auth = useAuth();
   const online = useOnline();
 
   return (
     <div className="flex min-h-full flex-col">
       {/* Required on every screen: this is a prototype, not an official NBTS tool. */}
-      <div className="bg-amber-100 px-3 py-1 text-center text-xs font-medium text-amber-900">{t("banner")}</div>
+      <div className="bg-ink px-4 py-1.5 text-center text-xs text-white/75">{t("banner")}</div>
 
-      <header className="flex items-center justify-between gap-2 bg-red-700 px-4 py-3 text-white">
-        <span className="font-semibold">{t("appName")}</span>
-        <div className="flex items-center gap-3 text-sm">
-          <span
-            className={`rounded-full px-2 py-0.5 text-xs ${online ? "bg-green-600" : "bg-slate-600"}`}
-            aria-live="polite"
-          >
-            {online ? t("online") : t("offline")}
-          </span>
-          <button
-            className="rounded border border-white/40 px-2 py-0.5 text-xs"
-            onClick={() => setLang(lang === "fr" ? "en" : "fr")}
-          >
-            {lang === "fr" ? "EN" : "FR"}
-          </button>
-          {auth.status !== "loading" && auth.status !== "signed_out" && (
-            <button className="text-xs underline" onClick={auth.logout}>
-              {t("signOut")}
-            </button>
-          )}
+      <header className="border-b border-line bg-white">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <Wordmark />
+          <div className="flex items-center gap-4">
+            <span
+              className={`inline-flex items-center gap-1.5 text-xs font-medium ${online ? "text-ok" : "text-low"}`}
+              aria-live="polite"
+              title={online ? t("online") : t("offline")}
+            >
+              <span className={`h-2 w-2 rounded-full ${online ? "bg-ok" : "bg-low"}`} />
+              {online ? t("online") : t("offlineShort")}
+            </span>
+            <LangSwitch />
+            {auth.status !== "loading" && auth.status !== "signed_out" && (
+              <button className="text-sm font-medium text-muted hover:text-ink" onClick={auth.logout}>
+                {t("signOut")}
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-3xl flex-1 p-4">{children}</main>
+      {!online && (
+        <div className="border-b border-low/30 bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">{t("offline")}</div>
+      )}
+
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">{children}</main>
     </div>
   );
 }
