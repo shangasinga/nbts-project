@@ -1,0 +1,18 @@
+rules_version = '2';
+
+// Slice 1: deny everything except a signed-in user reading their own profile.
+// Profiles (role + site) are created by an admin in the Firebase console for now.
+// Later slices open up sites, donors, units, requests per role.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
