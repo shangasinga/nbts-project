@@ -8,11 +8,14 @@ import { BloodUnit, Region, Site, type BloodGroup, type UnitStatus } from "../ty
 type Live<T> = { data: T; loading: boolean; error: string | null; fromCache: boolean };
 
 // Live list of available bags: one site's, or the whole country's when siteId is null.
-export function useAvailableUnits(siteId: string | null): Live<BloodUnit[]> {
+export const useAvailableUnits = (siteId: string | null) => useUnits(siteId, "available");
+
+// Live list of bags in one status, for one site or the whole country.
+export function useUnits(siteId: string | null, status: UnitStatus): Live<BloodUnit[]> {
   const [state, setState] = useState<Live<BloodUnit[]>>({ data: [], loading: true, error: null, fromCache: false });
 
   useEffect(() => {
-    const constraints: QueryConstraint[] = [where("status", "==", "available")];
+    const constraints: QueryConstraint[] = [where("status", "==", status)];
     if (siteId) constraints.push(where("siteId", "==", siteId));
     return onSnapshot(
       query(collection(db, "units"), ...constraints),
@@ -26,7 +29,7 @@ export function useAvailableUnits(siteId: string | null): Live<BloodUnit[]> {
       },
       (e) => setState((s) => ({ ...s, loading: false, error: e.message })),
     );
-  }, [siteId]);
+  }, [siteId, status]);
 
   return state;
 }

@@ -7,8 +7,8 @@
 | 1 | Setup and sign-in | Done |
 | 2–3 | Demo data and live stock | Done |
 | 4 | Record a donation | Done |
-| 5 | Test and release | Next |
-| 6 | Request and transfer | |
+| 5 | Test and release | Done |
+| 6 | Request and transfer | Next |
 | 7 | Offline mode (installable app) | |
 | 8 | National map with drill-down by health district | |
 | 9 | Public view and USSD simulator | |

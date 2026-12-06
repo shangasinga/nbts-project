@@ -6,6 +6,7 @@ import { Login } from "./pages/Login";
 import { Pending } from "./pages/Pending";
 import { RoleHome } from "./pages/RoleHome";
 import { Donate } from "./pages/Donate";
+import { Tests } from "./pages/Tests";
 
 export default function App() {
   const auth = useAuth();
@@ -37,6 +38,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<RoleHome profile={profile} uid={user.uid} />} />
         {canDonate && <Route path="/donate" element={<Donate siteId={profile.siteId!} uid={user.uid} />} />}
+        {canDonate && <Route path="/tests" element={<Tests siteId={profile.siteId!} uid={user.uid} />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>

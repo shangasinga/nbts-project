@@ -32,6 +32,7 @@ export function Layout({ children }: { children: ReactNode }) {
       ? [
           ["/", "navStock"],
           ["/donate", "navDonate"],
+          ["/tests", "navTests"],
         ]
       : role === "lab_tech"
         ? [["/", "navStock"]]

@@ -13,6 +13,7 @@ import {
   type Reason,
 } from "../lib/donors";
 import { displayGroup } from "../components/BloodGroupGrid";
+import { INDEFINITE } from "../lib/testing";
 import { BLOOD_GROUPS, type BloodGroup, type Donor } from "../types/domain";
 
 type Step = "find" | "register" | "check" | "collect" | "done";
@@ -67,7 +68,10 @@ export function Donate({ siteId, uid }: { siteId: string; uid: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ready, weight, hb, answers, donor, newDonor],
   );
-  const date = (ms: number) => new Date(ms).toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const date = (ms: number) =>
+    ms >= INDEFINITE
+      ? t("untilConfirmed")
+      : new Date(ms).toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
 
   const reset = () => {
     setStep("find");

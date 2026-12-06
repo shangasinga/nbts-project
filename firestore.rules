@@ -52,6 +52,13 @@ service cloud.firestore {
         && request.resource.data.status in ['issued', 'discarded']
         && request.resource.data.updatedBy == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'updatedBy'])
+      ) || (
+        // Regional centre lab: release or discard a bag in quarantine after testing.
+        isRegionalStaff(resource.data.siteId)
+        && resource.data.status == 'quarantine'
+        && request.resource.data.status in ['available', 'discarded']
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'group', 'updatedAt', 'updatedBy'])
       );
     }
 
@@ -73,7 +80,7 @@ service cloud.firestore {
       allow update: if isAdmin() || (
         signedIn() && me().role == 'regional_staff'
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['lastDonationAt', 'donations', 'deferredUntil', 'deferralReason'])
+             .hasOnly(['lastDonationAt', 'donations', 'deferredUntil', 'deferralReason', 'group'])
       );
       allow delete: if isAdmin();
     }
@@ -82,6 +89,13 @@ service cloud.firestore {
       allow read: if isAdmin() || isSiteStaff(resource.data.siteId);
       allow create: if (isAdmin() || isRegionalStaff(request.resource.data.siteId)) && request.resource.data.by == request.auth.uid;
       allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /testResults/{id} {
+      allow read: if isAdmin() || isSiteStaff(resource.data.siteId);
+      allow create: if (isAdmin() || isRegionalStaff(request.resource.data.siteId)) && request.resource.data.by == request.auth.uid;
+      allow update: if false; // results are never edited, only added
       allow delete: if isAdmin();
     }
 

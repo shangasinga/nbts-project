@@ -35,8 +35,8 @@ Each slice is a small, working step. Notes on what was built and why are in [`do
 | 2 | Schemas and seed data | Done |
 | 3 | Stock screen | Done |
 | 4 | Donate | Done |
-| 5 | Test and release | Next |
-| 6 | Request and transfer | |
+| 5 | Test and release | Done |
+| 6 | Request and transfer | Next |
 | 7 | Offline mode (PWA) | |
 | 8 | National map, drill-down by health district | |
 | 9 | Public view and USSD simulator | |
