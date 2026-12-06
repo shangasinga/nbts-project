@@ -19,8 +19,9 @@ Everything is saved in one batch (donor, donation, bag, event), so it works offl
 
 1. `git pull`, then `firebase deploy --only firestore:rules`.
 2. As admin, click **Load demo data** again (it now adds 12 demo donors).
-3. Give a user `role`: `regional_staff`, `siteId`: `CE-RC` (Demo Regional Centre, Yaoundé).
-   You can reuse your test phone user: just change its role and site in the console.
+3. Switch screens with **View as** (top right, under the header, admins only):
+   **Regional centre, Yaoundé** shows Stock and Donate; **Lab, hospital CE-01** shows the lab stock.
+   You can also give a real user `role`: `regional_staff`, `siteId`: `CE-RC`.
 
 ## Try it
 

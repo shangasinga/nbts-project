@@ -80,7 +80,7 @@ service cloud.firestore {
 
     match /donations/{id} {
       allow read: if isAdmin() || isSiteStaff(resource.data.siteId);
-      allow create: if isRegionalStaff(request.resource.data.siteId) && request.resource.data.by == request.auth.uid;
+      allow create: if (isAdmin() || isRegionalStaff(request.resource.data.siteId)) && request.resource.data.by == request.auth.uid;
       allow update: if false;
       allow delete: if isAdmin();
     }

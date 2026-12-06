@@ -4,16 +4,43 @@ import { doc, onSnapshot } from "firebase/firestore";
 import { auth, db } from "./firebase";
 import { UserProfile } from "../types/user";
 
+// "View as": a national admin can show any role's screens with one login (for demos).
+// Security is unchanged: Firestore rules still check the real role, and admins may do everything.
+export type ViewAs = { role: UserProfile["role"]; siteId: string | null } | null;
+
 type AuthState =
   | { status: "loading" }
   | { status: "signed_out" }
   | { status: "pending"; user: User } // signed in, but no valid profile yet
-  | { status: "ready"; user: User; profile: UserProfile };
+  | { status: "ready"; user: User; profile: UserProfile; realProfile: UserProfile };
 
-const AuthContext = createContext<AuthState & { logout: () => Promise<void> }>(null as never);
+type AuthContextValue = AuthState & {
+  logout: () => Promise<void>;
+  viewAs: ViewAs;
+  setViewAs: (v: ViewAs) => void;
+};
+
+const AuthContext = createContext<AuthContextValue>(null as never);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthState>({ status: "loading" });
+  const [state, setState] = useState<
+    { status: "loading" } | { status: "signed_out" } | { status: "pending"; user: User } | { status: "ready"; user: User; profile: UserProfile }
+  >({ status: "loading" });
+  const [viewAs, setViewAsState] = useState<ViewAs>(() => {
+    try {
+      return JSON.parse(localStorage.getItem("viewAs") ?? "null");
+    } catch {
+      return null;
+    }
+  });
+  const setViewAs = (v: ViewAs) => {
+    setViewAsState(v);
+    try {
+      localStorage.setItem("viewAs", JSON.stringify(v));
+    } catch {
+      /* storage unavailable: keep in memory */
+    }
+  };
 
   useEffect(() => {
     let stopProfile: (() => void) | undefined;
@@ -41,7 +68,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return <AuthContext.Provider value={{ ...state, logout: () => signOut(auth) }}>{children}</AuthContext.Provider>;
+  let value: AuthState;
+  if (state.status === "ready") {
+    const isAdmin = state.profile.role === "national_admin";
+    const effective = isAdmin && viewAs ? { ...state.profile, role: viewAs.role, siteId: viewAs.siteId } : state.profile;
+    value = { status: "ready", user: state.user, profile: effective, realProfile: state.profile };
+  } else {
+    value = state;
+  }
+
+  return (
+    <AuthContext.Provider value={{ ...value, logout: () => signOut(auth), viewAs, setViewAs }}>{children}</AuthContext.Provider>
+  );
 }
 
 export const useAuth = () => useContext(AuthContext);

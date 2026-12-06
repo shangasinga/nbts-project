@@ -97,6 +97,11 @@ const strings = {
   loadError: { fr: "Lecture impossible", en: "Could not load" },
 
   navStock: { fr: "Stock", en: "Stock" },
+  navNational: { fr: "Vue nationale", en: "National view" },
+  viewAs: { fr: "Voir en tant que", en: "View as" },
+  asNational: { fr: "Administration nationale", en: "National administration" },
+  asRegional: { fr: "Centre régional, Yaoundé (CE-RC)", en: "Regional centre, Yaoundé (CE-RC)" },
+  asLab: { fr: "Laboratoire, hôpital CE-01 (CE-H01)", en: "Lab, hospital CE-01 (CE-H01)" },
   navDonate: { fr: "Don", en: "Donate" },
   donateTitle: { fr: "Enregistrer un don", en: "Record a donation" },
   stepDonor: { fr: "Donneur", en: "Donor" },
