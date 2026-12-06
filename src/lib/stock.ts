@@ -53,7 +53,7 @@ export const useRegions = () => useCollection("regions", Region);
 
 export function countByGroup(units: BloodUnit[]) {
   const counts: Partial<Record<BloodGroup, number>> = {};
-  for (const u of units) counts[u.group] = (counts[u.group] ?? 0) + 1;
+  for (const u of units) if (u.group) counts[u.group] = (counts[u.group] ?? 0) + 1;
   return counts;
 }
 

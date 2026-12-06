@@ -27,19 +27,19 @@ npm run deploy                # builds, then deploys hosting + Firestore rules
 
 ## Slices
 
-Each slice is a small, working step. Notes on what was built and why are in [`docs/slices`](docs/slices).
+Each slice is a small, working step. Notes on what was built and why are in [`docs/slices`](docs/slices). Plans beyond the prototype (district drill-down, USSD) are in [`docs/roadmap.md`](docs/roadmap.md).
 
 | # | Slice | Status |
 | --- | --- | --- |
 | 1 | Project setup and sign-in | Done |
 | 2 | Schemas and seed data | Done |
 | 3 | Stock screen | Done |
-| 4 | Donate | Next |
-| 5 | Test and release | |
+| 4 | Donate | Done |
+| 5 | Test and release | Next |
 | 6 | Request and transfer | |
 | 7 | Offline mode (PWA) | |
-| 8 | National map | |
-| 9 | Public view | |
+| 8 | National map, drill-down by health district | |
+| 9 | Public view and USSD simulator | |
 | 10 | Deploy and demo polish | |
 
 ## Rules for this repo

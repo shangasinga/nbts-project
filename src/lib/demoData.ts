@@ -1,6 +1,6 @@
 import { collection, doc, getDocs, writeBatch, type DocumentReference } from "firebase/firestore";
 import { db } from "./firebase";
-import { BLOOD_GROUPS, DAY, type BloodGroup, type BloodUnit, type Component, type Region, type Site } from "../types/domain";
+import { BLOOD_GROUPS, DAY, type BloodGroup, type BloodUnit, type Component, type Donor, type Region, type Site } from "../types/domain";
 
 // Demo data for the prototype: real regions and capitals, made-up sites and stock.
 // Never shows a real hospital's name next to invented numbers.
@@ -91,7 +91,33 @@ export function buildDemoData(now = Date.now()) {
       }
     });
   }
-  return { regions, sites, units };
+  // 12 demo donors registered at the Centre regional centre. Search them by phone: 690 000 001 to 690 000 012.
+  const FIRST = ["Amina", "Jean", "Brigitte", "Paul", "Clarisse", "Emmanuel", "Mireille", "Samuel", "Nadège", "Hervé", "Sandrine", "Ibrahim"];
+  const LAST = ["Demo", "Exemple", "Test"];
+  const donors: Record<string, Omit<Donor, "id">> = {};
+  FIRST.forEach((first, i) => {
+    const sex: Donor["sex"] = i % 2 === 0 ? "F" : "M";
+    // Donor 2 gave 30 days ago (too recent), donor 4 is deferred, the rest can give.
+    const last = i === 1 ? now - 30 * DAY : i % 3 === 0 ? null : now - int(130, 400) * DAY;
+    donors[`demo-donor-${i + 1}`] = {
+      code: `D-DEMO${String(i + 1).padStart(2, "0")}`,
+      firstName: first,
+      lastName: LAST[i % LAST.length],
+      sex,
+      dateOfBirth: `${1975 + int(0, 25)}-0${int(1, 9)}-1${int(0, 9)}`,
+      phone: `+237690000${String(i + 1).padStart(3, "0")}`,
+      group: i === 5 ? null : pickGroup(),
+      lastDonationAt: last,
+      deferredUntil: i === 3 ? now + 10 * DAY : null,
+      deferralReason: i === 3 ? "hb" : null,
+      donations: last ? int(1, 8) : 0,
+      createdAt: now - 400 * DAY,
+      createdBy: "demo",
+      siteId: "CE-RC",
+    };
+  });
+
+  return { regions, sites, units, donors };
 }
 
 // Replaces all demo data. Firestore batches hold at most 500 writes.
@@ -99,7 +125,7 @@ export async function loadDemoData(onProgress: (done: number, total: number) => 
   const data = buildDemoData();
   const ops: ((b: ReturnType<typeof writeBatch>) => void)[] = [];
 
-  for (const name of ["units", "sites", "regions"]) {
+  for (const name of ["units", "sites", "regions", "donors", "donations"]) {
     const snap = await getDocs(collection(db, name));
     snap.forEach((d) => ops.push((b) => b.delete(d.ref)));
   }
@@ -107,6 +133,7 @@ export async function loadDemoData(onProgress: (done: number, total: number) => 
   Object.entries(data.regions).forEach(([id, v]) => put(doc(db, "regions", id), v));
   Object.entries(data.sites).forEach(([id, v]) => put(doc(db, "sites", id), v));
   Object.entries(data.units).forEach(([id, v]) => put(doc(db, "units", id), v));
+  Object.entries(data.donors).forEach(([id, v]) => put(doc(db, "donors", id), v));
 
   for (let i = 0; i < ops.length; i += 450) {
     const batch = writeBatch(db);

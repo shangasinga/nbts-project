@@ -25,7 +25,7 @@ export function NationalHome() {
     for (const u of units) {
       const r = (byRegion[u.regionId] ??= { total: 0, groups: {}, siteTotals: {} });
       r.total++;
-      r.groups[u.group] = (r.groups[u.group] ?? 0) + 1;
+      if (u.group) r.groups[u.group] = (r.groups[u.group] ?? 0) + 1;
       r.siteTotals[u.siteId] = (r.siteTotals[u.siteId] ?? 0) + 1;
     }
     return Object.entries(byRegion)

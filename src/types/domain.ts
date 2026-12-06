@@ -40,7 +40,7 @@ export type Site = z.infer<typeof Site>;
 
 export const BloodUnit = z.object({
   barcode: z.string(),
-  group: BloodGroup,
+  group: BloodGroup.nullable(), // null until grouping is confirmed by the lab (slice 5)
   component: Component,
   status: UnitStatus,
   siteId: z.string(),
@@ -49,6 +49,7 @@ export const BloodUnit = z.object({
   expiresAt: z.number(),
   updatedAt: z.number(),
   updatedBy: z.string().optional(),
+  donationId: z.string().optional(),
 });
 export type BloodUnit = z.infer<typeof BloodUnit> & { id: string };
 
@@ -71,3 +72,38 @@ export const levelFor = (count: number | undefined): Level =>
   count === undefined ? "unknown" : count === 0 ? "none" : count <= LOW_THRESHOLD ? "low" : "available";
 
 export const DAY = 86_400_000;
+
+// National donor registry: one record per person, shared by every site.
+export const Sex = z.enum(["F", "M"]);
+export const Donor = z.object({
+  code: z.string(), // printed on the donor card
+  firstName: z.string().min(1),
+  lastName: z.string().min(1),
+  sex: Sex,
+  dateOfBirth: z.string(), // YYYY-MM-DD
+  phone: z.string(), // +237XXXXXXXXX
+  group: BloodGroup.nullable(),
+  lastDonationAt: z.number().nullable(),
+  deferredUntil: z.number().nullable(),
+  deferralReason: z.string().nullable(),
+  donations: z.number(),
+  createdAt: z.number(),
+  createdBy: z.string(),
+  siteId: z.string(), // where the donor was registered
+});
+export type Donor = z.infer<typeof Donor> & { id: string };
+
+export const Donation = z.object({
+  donorId: z.string(),
+  siteId: z.string(),
+  at: z.number(),
+  weightKg: z.number(),
+  hb: z.number(),
+  answers: z.record(z.boolean()),
+  eligible: z.boolean(),
+  reasons: z.array(z.string()),
+  unitId: z.string().nullable(),
+  volumeMl: z.number().nullable(),
+  by: z.string(),
+});
+export type Donation = z.infer<typeof Donation>;

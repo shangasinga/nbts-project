@@ -12,6 +12,12 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
     function isAdmin() { return signedIn() && me().role == 'national_admin'; }
+    function isRegionalStaff(siteId) {
+      return signedIn() && me().role == 'regional_staff' && me().siteId == siteId;
+    }
+    function isAnyStaff() {
+      return signedIn() && me().role in ['lab_tech', 'regional_staff', 'national_admin'];
+    }
     function isSiteStaff(siteId) {
       return signedIn() && me().role in ['lab_tech', 'regional_staff'] && me().siteId == siteId;
     }
@@ -33,7 +39,13 @@ service cloud.firestore {
 
     match /units/{id} {
       allow read: if isAdmin() || isSiteStaff(resource.data.siteId);
-      allow create, delete: if isAdmin();
+      allow delete: if isAdmin();
+      // Regional centres create new bags, always in quarantine, at their own site.
+      allow create: if isAdmin() || (
+        isRegionalStaff(request.resource.data.siteId)
+        && request.resource.data.status == 'quarantine'
+        && request.resource.data.updatedBy == request.auth.uid
+      );
       allow update: if isAdmin() || (
         isSiteStaff(resource.data.siteId)
         && resource.data.status == 'available'
@@ -49,6 +61,28 @@ service cloud.firestore {
         && request.resource.data.by == request.auth.uid
         && (isAdmin() || isSiteStaff(request.resource.data.siteId));
       allow update, delete: if false; // the audit trail is append-only
+    }
+
+    // National donor registry: every staff member can look a donor up;
+    // only regional centres (and admins) register or update donors.
+    match /donors/{id} {
+      allow read: if isAnyStaff();
+      allow create: if isAdmin() || (
+        isRegionalStaff(request.resource.data.siteId) && request.resource.data.createdBy == request.auth.uid
+      );
+      allow update: if isAdmin() || (
+        signedIn() && me().role == 'regional_staff'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['lastDonationAt', 'donations', 'deferredUntil', 'deferralReason'])
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /donations/{id} {
+      allow read: if isAdmin() || isSiteStaff(resource.data.siteId);
+      allow create: if isRegionalStaff(request.resource.data.siteId) && request.resource.data.by == request.auth.uid;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     match /{document=**} {

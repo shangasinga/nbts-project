@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { NavLink } from "react-router-dom";
 import { LangSwitch, useI18n } from "../lib/i18n";
 import { useAuth } from "../lib/auth";
 import { useOnline } from "../lib/useOnline";
@@ -43,6 +44,28 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
+
+      {auth.status === "ready" && auth.profile.role === "regional_staff" && (
+        <nav className="border-b border-line bg-white">
+          <div className="mx-auto flex max-w-5xl gap-6 px-4 sm:px-6">
+            {([
+              ["/", "navStock"],
+              ["/donate", "navDonate"],
+            ] as const).map(([to, key]) => (
+              <NavLink
+                key={to}
+                to={to}
+                end
+                className={({ isActive }) =>
+                  `-mb-px border-b-2 py-3 text-sm font-medium ${isActive ? "border-plasma text-ink" : "border-transparent text-muted hover:text-ink"}`
+                }
+              >
+                {t(key)}
+              </NavLink>
+            ))}
+          </div>
+        </nav>
+      )}
 
       {!online && (
         <div className="border-b border-low/30 bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">{t("offline")}</div>
