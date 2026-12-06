@@ -42,7 +42,7 @@ export default function App() {
         {canDonate && <Route path="/donate" element={<Donate siteId={profile.siteId!} uid={user.uid} />} />}
         {atSite && <Route path="/requests" element={<RequestsHome siteId={profile.siteId!} />} />}
         {atSite && <Route path="/requests/new" element={<NewRequestForm siteId={profile.siteId!} uid={user.uid} />} />}
-        {atSite && <Route path="/requests/:id" element={<RequestDetail siteId={profile.siteId!} uid={user.uid} />} />}
+        <Route path="/requests/:id" element={<RequestDetail siteId={profile.siteId ?? ""} uid={user.uid} />} />
         {canDonate && <Route path="/tests" element={<Tests siteId={profile.siteId!} uid={user.uid} />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

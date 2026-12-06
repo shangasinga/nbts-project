@@ -1,19 +1,30 @@
 @import "tailwindcss";
 
-/* Design tokens. One family (Public Sans: built for public-service interfaces),
-   a cool clinical base, and one deep blood red used only for actions and the mark. */
+/* Design tokens, after the Google Stitch "HemaFlow" direction:
+   Space Grotesk for headings, Instrument Sans for text, Space Mono for IDs and times;
+   warm surfaces, a deep blood red for actions, green for success, amber for warnings.
+   Older class names (ink, paper, plasma…) map onto the new palette so every screen follows. */
 @theme {
-  --font-sans: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
 
-  --color-ink: #1a2233;
-  --color-paper: #f6f7f9;
-  --color-line: #dde1e7;
-  --color-muted: #5b6475;
-  --color-plasma: #a4161a;
-  --color-plasma-dark: #86110f;
-  --color-plasma-tint: #fbeaea;
-  --color-ok: #1f7a4d;
-  --color-low: #b7791f;
+  --color-ink: #1b1c1a; /* on-surface */
+  --color-muted: #57423d; /* on-surface-variant */
+  --color-paper: #fbf9f5; /* surface */
+  --color-surface-low: #f5f3ef;
+  --color-surface-variant: #fbdcd5;
+  --color-line: #dec0ba; /* outline-variant */
+  --color-outline: #8a716c;
+  --color-plasma: #6c1605; /* primary */
+  --color-plasma-dark: #8c2d19; /* primary-container, used for hover */
+  --color-plasma-tint: #ffdad6; /* error-container */
+  --color-ok: #1c4f41;
+  --color-ok-tint: #b9eeda;
+  --color-low: #9a4a00;
+  --color-low-tint: #ffedd5;
+  --color-sea: #366758; /* secondary */
+  --color-tertiary: #003b57;
 }
 
 html,
@@ -26,7 +37,25 @@ body {
   @apply bg-paper font-sans text-ink antialiased;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-plasma);
   outline-offset: 2px;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: middle;
+  font-size: 20px;
 }

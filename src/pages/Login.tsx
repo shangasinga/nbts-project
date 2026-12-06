@@ -55,7 +55,7 @@ export function Login() {
   return (
     <div className="grid min-h-full lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       {/* What the product is: shown before anyone signs in. */}
-      <aside className="flex flex-col gap-8 bg-ink px-6 py-8 text-white sm:px-10 lg:px-14 lg:py-14">
+      <aside className="flex flex-col gap-8 bg-plasma px-6 py-8 text-white sm:px-10 lg:px-14 lg:py-14">
         <div className="flex items-center justify-between">
           <Wordmark onDark />
           <span className="lg:hidden">

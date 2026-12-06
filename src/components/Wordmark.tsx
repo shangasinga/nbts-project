@@ -1,4 +1,5 @@
 import { useI18n } from "../lib/i18n";
+import { Icon } from "./Icon";
 
 export function Drop({ className = "" }: { className?: string }) {
   return (
@@ -8,13 +9,17 @@ export function Drop({ className = "" }: { className?: string }) {
   );
 }
 
-export function Wordmark({ onDark = false }: { onDark?: boolean }) {
+// Brand mark: a filled drop in a red tile, the product name and an optional context line.
+export function Wordmark({ onDark = false, subtitle }: { onDark?: boolean; subtitle?: string }) {
   const { t } = useI18n();
   return (
-    <span className="inline-flex items-center gap-2">
-      <Drop className={`h-6 w-6 ${onDark ? "text-[#e2474b]" : "text-plasma"}`} />
-      <span className={`text-lg font-semibold tracking-tight ${onDark ? "text-white" : "text-ink"}`}>
-        {t("appName")}
+    <span className="inline-flex items-center gap-3">
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${onDark ? "bg-white/15" : "bg-plasma"} text-white`}>
+        <Icon name="water_drop" fill />
+      </span>
+      <span className="flex flex-col">
+        <span className={`font-display text-base leading-none font-semibold ${onDark ? "text-white" : "text-ink"}`}>{t("appName")}</span>
+        {subtitle && <span className={`mt-1 text-xs ${onDark ? "text-white/70" : "text-muted"}`}>{subtitle}</span>}
       </span>
     </span>
   );
