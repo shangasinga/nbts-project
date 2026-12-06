@@ -2,21 +2,63 @@ import { collection, doc, getDocs, writeBatch, type DocumentReference } from "fi
 import { db } from "./firebase";
 import { BLOOD_GROUPS, DAY, type BloodGroup, type BloodUnit, type Component, type Donor, type Region, type Site } from "../types/domain";
 
-// Demo data for the prototype: real regions and capitals, made-up sites and stock.
+// Demo data for the prototype: real regions, departments and arrondissements, made-up sites and stock.
+// Health district assignments are for the demo only: verify against the official MINSANTE list.
 // Never shows a real hospital's name next to invented numbers.
 
-const REGIONS: { id: string; name: string; capital: string; lat: number; lng: number; sites: number }[] = [
-  { id: "CE", name: "Centre", capital: "Yaoundé", lat: 3.848, lng: 11.502, sites: 5 },
-  { id: "LT", name: "Littoral", capital: "Douala", lat: 4.051, lng: 9.768, sites: 5 },
-  { id: "EN", name: "Far North", capital: "Maroua", lat: 10.591, lng: 14.316, sites: 3 },
-  { id: "OU", name: "West", capital: "Bafoussam", lat: 5.478, lng: 10.418, sites: 3 },
-  { id: "AD", name: "Adamawa", capital: "Ngaoundéré", lat: 7.327, lng: 13.584, sites: 2 },
-  { id: "ES", name: "East", capital: "Bertoua", lat: 4.577, lng: 13.684, sites: 2 },
-  { id: "NO", name: "North", capital: "Garoua", lat: 9.301, lng: 13.397, sites: 2 },
-  { id: "NW", name: "Northwest", capital: "Bamenda", lat: 5.96, lng: 10.146, sites: 2 },
-  { id: "SU", name: "South", capital: "Ebolowa", lat: 2.9, lng: 11.15, sites: 2 },
-  { id: "SW", name: "Southwest", capital: "Buea", lat: 4.155, lng: 9.241, sites: 2 },
+const REGIONS: { id: string; name: string; capital: string }[] = [
+  { id: "CE", name: "Centre", capital: "Yaoundé" },
+  { id: "LT", name: "Littoral", capital: "Douala" },
+  { id: "EN", name: "Far North", capital: "Maroua" },
+  { id: "OU", name: "West", capital: "Bafoussam" },
+  { id: "AD", name: "Adamawa", capital: "Ngaoundéré" },
+  { id: "ES", name: "East", capital: "Bertoua" },
+  { id: "NO", name: "North", capital: "Garoua" },
+  { id: "NW", name: "Northwest", capital: "Bamenda" },
+  { id: "SU", name: "South", capital: "Ebolowa" },
+  { id: "SW", name: "Southwest", capital: "Buea" },
 ];
+
+type SiteSeed = [id: string, type: Site["type"], regionId: string, department: string, arrondissement: string, healthDistrict: string, city: string, lat: number, lng: number];
+const SITES: SiteSeed[] = [
+  ["CE-NC", "national_centre", "CE", "Mfoundi", "Yaoundé III", "Efoulan", "Yaoundé", 3.835, 11.505],
+  ["CE-RC", "regional_centre", "CE", "Mfoundi", "Yaoundé I", "Djoungolo", "Yaoundé", 3.885, 11.52],
+  ["CE-H01", "hospital_bank", "CE", "Mfoundi", "Yaoundé II", "Cité Verte", "Yaoundé", 3.882, 11.497],
+  ["CE-H02", "hospital_bank", "CE", "Mfoundi", "Yaoundé VI", "Biyem-Assi", "Yaoundé", 3.835, 11.48],
+  ["CE-H03", "hospital_bank", "CE", "Mfoundi", "Yaoundé IV", "Nkolndongo", "Yaoundé", 3.84, 11.535],
+  ["CE-H04", "hospital_bank", "CE", "Mfoundi", "Yaoundé V", "Djoungolo", "Yaoundé", 3.89, 11.545],
+  ["CE-H05", "hospital_bank", "CE", "Mfoundi", "Yaoundé VII", "Nkolbisson", "Yaoundé", 3.87, 11.45],
+  ["CE-D01", "depot", "CE", "Lekié", "Obala", "Obala", "Obala", 4.168, 11.533],
+  ["LT-RC", "regional_centre", "LT", "Wouri", "Douala I", "Deido", "Douala", 4.06, 9.705],
+  ["LT-H01", "hospital_bank", "LT", "Wouri", "Douala II", "New Bell", "Douala", 4.035, 9.71],
+  ["LT-H02", "hospital_bank", "LT", "Wouri", "Douala III", "Logbaba", "Douala", 4.02, 9.75],
+  ["LT-H03", "hospital_bank", "LT", "Wouri", "Douala V", "Cité des Palmiers", "Douala", 4.07, 9.75],
+  ["LT-H04", "hospital_bank", "LT", "Wouri", "Douala IV", "Bonassama", "Douala", 4.07, 9.67],
+  ["LT-D01", "depot", "LT", "Moungo", "Nkongsamba I", "Nkongsamba", "Nkongsamba", 4.955, 9.94],
+  ["EN-RC", "regional_centre", "EN", "Diamaré", "Maroua I", "Maroua", "Maroua", 10.595, 14.32],
+  ["EN-H01", "hospital_bank", "EN", "Diamaré", "Maroua II", "Maroua", "Maroua", 10.58, 14.3],
+  ["OU-RC", "regional_centre", "OU", "Mifi", "Bafoussam I", "Bafoussam", "Bafoussam", 5.478, 10.418],
+  ["OU-H01", "hospital_bank", "OU", "Mifi", "Bafoussam II", "Bafoussam", "Bafoussam", 5.46, 10.43],
+  ["AD-RC", "regional_centre", "AD", "Vina", "Ngaoundéré I", "Ngaoundéré", "Ngaoundéré", 7.327, 13.584],
+  ["AD-H01", "hospital_bank", "AD", "Vina", "Ngaoundéré II", "Ngaoundéré", "Ngaoundéré", 7.315, 13.57],
+  ["ES-RC", "regional_centre", "ES", "Lom-et-Djérem", "Bertoua I", "Bertoua", "Bertoua", 4.577, 13.684],
+  ["ES-H01", "hospital_bank", "ES", "Lom-et-Djérem", "Bertoua II", "Bertoua", "Bertoua", 4.56, 13.67],
+  ["NO-RC", "regional_centre", "NO", "Bénoué", "Garoua I", "Garoua", "Garoua", 9.301, 13.397],
+  ["NO-H01", "hospital_bank", "NO", "Bénoué", "Garoua II", "Garoua", "Garoua", 9.29, 13.41],
+  ["NW-RC", "regional_centre", "NW", "Mezam", "Bamenda I", "Bamenda", "Bamenda", 5.96, 10.146],
+  ["NW-H01", "hospital_bank", "NW", "Mezam", "Bamenda II", "Bamenda", "Bamenda", 5.95, 10.16],
+  ["SU-RC", "regional_centre", "SU", "Mvila", "Ebolowa I", "Ebolowa", "Ebolowa", 2.9, 11.15],
+  ["SU-H01", "hospital_bank", "SU", "Mvila", "Ebolowa II", "Ebolowa", "Ebolowa", 2.91, 11.16],
+  ["SW-RC", "regional_centre", "SW", "Fako", "Buea", "Buea", "Buea", 4.155, 9.241],
+  ["SW-H01", "hospital_bank", "SW", "Fako", "Limbe I", "Limbe", "Limbe", 4.016, 9.2],
+];
+
+const TYPE_LABEL: Record<Site["type"], string> = {
+  national_centre: "Demo National Centre",
+  regional_centre: "Demo Regional Centre",
+  hospital_bank: "Demo Hospital Blood Bank",
+  depot: "Demo Blood Depot",
+};
 
 // Demo weights only, not real Cameroon figures: replace with a published distribution.
 const GROUP_WEIGHTS: Record<BloodGroup, number> = {
@@ -48,48 +90,46 @@ export function buildDemoData(now = Date.now()) {
   const sites: Record<string, Site> = {};
   const units: Record<string, Omit<BloodUnit, "id">> = {};
 
-  for (const r of REGIONS) {
-    regions[r.id] = { name: r.name, capital: r.capital };
+  for (const r of REGIONS) regions[r.id] = { name: r.name, capital: r.capital };
 
-    const ids: { id: string; type: Site["type"]; name: string }[] = [];
-    if (r.id === "CE") ids.push({ id: "CE-NC", type: "national_centre", name: "Demo National Centre — Yaoundé" });
-    ids.push({ id: `${r.id}-RC`, type: "regional_centre", name: `Demo Regional Centre — ${r.capital}` });
-    for (let i = 1; ids.length < r.sites; i++) {
-      ids.push({ id: `${r.id}-H0${i}`, type: "hospital", name: `Demo Hospital ${r.id}-0${i} — ${r.capital}` });
-    }
+  // CE-H02 and LT-H03 are kept short so shortages and requests show in the demo.
+  const SHORT = new Set(["CE-H02", "LT-H03"]);
 
-    ids.forEach((s, idx) => {
-      sites[s.id] = {
-        name: s.name,
-        type: s.type,
-        regionId: r.id,
-        city: r.capital,
-        lat: r.lat + (rand() - 0.5) * 0.06,
-        lng: r.lng + (rand() - 0.5) * 0.06,
+  for (const [id, type, regionId, department, arrondissement, healthDistrict, city, lat, lng] of SITES) {
+    const code = id.split("-")[1];
+    sites[id] = {
+      name: `${TYPE_LABEL[type]} ${code} — ${city}`,
+      type,
+      regionId,
+      department,
+      arrondissement,
+      healthDistrict,
+      city,
+      lat,
+      lng,
+      phone: `+2376990${String(Object.keys(sites).length + 1).padStart(5, "0")}`,
+    };
+
+    const n =
+      type === "national_centre" ? 80 : type === "regional_centre" ? int(35, 55) : type === "depot" ? int(4, 10) : SHORT.has(id) ? int(2, 5) : int(12, 28);
+
+    for (let k = 1; k <= n; k++) {
+      const barcode = `${id}-${String(k).padStart(4, "0")}`;
+      const component: Component = rand() < 0.7 ? "whole_blood" : "red_cells";
+      const collectedAt = now - int(0, 33) * DAY - int(0, 23) * 3_600_000;
+      const shelf = component === "whole_blood" ? 35 : 42;
+      units[barcode] = {
+        barcode,
+        group: pickGroup(),
+        component,
+        status: (type === "regional_centre" || type === "national_centre") && rand() < 0.1 ? "quarantine" : "available",
+        siteId: id,
+        regionId,
+        collectedAt,
+        expiresAt: collectedAt + shelf * DAY,
+        updatedAt: now,
       };
-
-      // Centres hold more; every third hospital is short so alerts show in the demo.
-      const n =
-        s.type === "national_centre" ? 70 : s.type === "regional_centre" ? int(35, 55) : idx % 3 === 0 ? int(2, 6) : int(12, 28);
-
-      for (let k = 1; k <= n; k++) {
-        const barcode = `${s.id}-${String(k).padStart(4, "0")}`;
-        const component: Component = rand() < 0.7 ? "whole_blood" : "red_cells";
-        const collectedAt = now - int(0, 33) * DAY - int(0, 23) * 3_600_000;
-        const shelf = component === "whole_blood" ? 35 : 42;
-        units[barcode] = {
-          barcode,
-          group: pickGroup(),
-          component,
-          status: s.type !== "hospital" && rand() < 0.1 ? "quarantine" : "available",
-          siteId: s.id,
-          regionId: r.id,
-          collectedAt,
-          expiresAt: collectedAt + shelf * DAY,
-          updatedAt: now,
-        };
-      }
-    });
+    }
   }
   // 12 demo donors registered at the Centre regional centre. Search them by phone: 690 000 001 to 690 000 012.
   const FIRST = ["Amina", "Jean", "Brigitte", "Paul", "Clarisse", "Emmanuel", "Mireille", "Samuel", "Nadège", "Hervé", "Sandrine", "Ibrahim"];
@@ -125,7 +165,7 @@ export async function loadDemoData(onProgress: (done: number, total: number) => 
   const data = buildDemoData();
   const ops: ((b: ReturnType<typeof writeBatch>) => void)[] = [];
 
-  for (const name of ["units", "sites", "regions", "donors", "donations"]) {
+  for (const name of ["units", "sites", "regions", "donors", "donations", "requests", "testResults"]) {
     const snap = await getDocs(collection(db, name));
     snap.forEach((d) => ops.push((b) => b.delete(d.ref)));
   }

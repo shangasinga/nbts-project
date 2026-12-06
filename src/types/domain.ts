@@ -15,6 +15,7 @@ export const UnitStatus = z.enum([
   "quarantine",
   "available",
   "reserved",
+  "in_transit",
   "issued",
   "transfused",
   "discarded",
@@ -27,14 +28,21 @@ export const Region = z.object({
 });
 export type Region = z.infer<typeof Region>;
 
-export const SiteType = z.enum(["national_centre", "regional_centre", "hospital"]);
+// Site types follow the national transfusion system: national centre (CNTS),
+// regional centres (CRTS), hospital blood banks (BDS) and blood depots (DDS).
+export const SiteType = z.enum(["national_centre", "regional_centre", "hospital_bank", "depot"]);
+export type SiteType = z.infer<typeof SiteType>;
 export const Site = z.object({
   name: z.string(),
   type: SiteType,
   regionId: z.string(),
+  department: z.string(),
+  arrondissement: z.string(),
+  healthDistrict: z.string(),
   city: z.string(),
   lat: z.number(),
   lng: z.number(),
+  phone: z.string().optional(),
 });
 export type Site = z.infer<typeof Site>;
 
@@ -50,6 +58,7 @@ export const BloodUnit = z.object({
   updatedAt: z.number(),
   updatedBy: z.string().optional(),
   donationId: z.string().optional(),
+  requestId: z.string().optional(),
 });
 export type BloodUnit = z.infer<typeof BloodUnit> & { id: string };
 
@@ -107,3 +116,35 @@ export const Donation = z.object({
   by: z.string(),
 });
 export type Donation = z.infer<typeof Donation>;
+
+// Blood request from a health facility: the centrepiece of the MVP.
+export const Urgency = z.enum(["life_threatening", "within_6h", "planned"]);
+export type Urgency = z.infer<typeof Urgency>;
+export const RequestReason = z.enum(["obstetric", "trauma", "anaemia", "surgery", "other"]);
+export type RequestReason = z.infer<typeof RequestReason>;
+export const RequestStatus = z.enum(["open", "sent", "accepted", "dispatched", "received", "cancelled"]);
+export type RequestStatus = z.infer<typeof RequestStatus>;
+
+export const BloodRequest = z.object({
+  requestingSiteId: z.string(),
+  group: BloodGroup.nullable(), // null = unknown, O- proposed
+  product: Component,
+  units: z.number().int().min(1).max(6),
+  urgency: Urgency,
+  patientRef: z.string(),
+  reason: RequestReason.nullable(),
+  status: RequestStatus,
+  channel: z.enum(["app", "ussd"]),
+  supplierSiteId: z.string().nullable(),
+  unitIds: z.array(z.string()),
+  createdBy: z.string(),
+  createdAt: z.number(),
+  sentAt: z.number().nullable(),
+  acceptedAt: z.number().nullable(),
+  dispatchedAt: z.number().nullable(),
+  receivedAt: z.number().nullable(),
+});
+export type BloodRequest = z.infer<typeof BloodRequest> & { id: string };
+
+// Target time to accept, by urgency (demo values, to agree with NBTS).
+export const ACCEPT_WITHIN_MIN: Record<Urgency, number> = { life_threatening: 15, within_6h: 60, planned: 24 * 60 };

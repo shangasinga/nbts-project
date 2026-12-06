@@ -7,6 +7,7 @@ import { Pending } from "./pages/Pending";
 import { RoleHome } from "./pages/RoleHome";
 import { Donate } from "./pages/Donate";
 import { Tests } from "./pages/Tests";
+import { NewRequestForm, RequestDetail, RequestsHome } from "./pages/Requests";
 
 export default function App() {
   const auth = useAuth();
@@ -32,12 +33,16 @@ export default function App() {
 
   const { profile, user } = auth;
   const canDonate = profile.role === "regional_staff" && profile.siteId;
+  const atSite = profile.role !== "national_admin" && profile.siteId;
 
   return (
     <Layout>
       <Routes>
         <Route path="/" element={<RoleHome profile={profile} uid={user.uid} />} />
         {canDonate && <Route path="/donate" element={<Donate siteId={profile.siteId!} uid={user.uid} />} />}
+        {atSite && <Route path="/requests" element={<RequestsHome siteId={profile.siteId!} />} />}
+        {atSite && <Route path="/requests/new" element={<NewRequestForm siteId={profile.siteId!} uid={user.uid} />} />}
+        {atSite && <Route path="/requests/:id" element={<RequestDetail siteId={profile.siteId!} uid={user.uid} />} />}
         {canDonate && <Route path="/tests" element={<Tests siteId={profile.siteId!} uid={user.uid} />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

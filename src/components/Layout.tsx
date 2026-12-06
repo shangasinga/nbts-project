@@ -11,6 +11,7 @@ const PERSONAS: { key: string; label: StringKey; value: ViewAs }[] = [
   { key: "national", label: "asNational", value: null },
   { key: "regional", label: "asRegional", value: { role: "regional_staff", siteId: "CE-RC" } },
   { key: "lab", label: "asLab", value: { role: "lab_tech", siteId: "CE-H01" } },
+  { key: "labShort", label: "asLabShort", value: { role: "lab_tech", siteId: "CE-H02" } },
 ];
 
 // Frame for every signed-in screen.
@@ -31,11 +32,15 @@ export function Layout({ children }: { children: ReactNode }) {
     role === "regional_staff"
       ? [
           ["/", "navStock"],
+          ["/requests", "navRequests"],
           ["/donate", "navDonate"],
           ["/tests", "navTests"],
         ]
       : role === "lab_tech"
-        ? [["/", "navStock"]]
+        ? [
+            ["/", "navStock"],
+            ["/requests", "navRequests"],
+          ]
         : role === "national_admin"
           ? [["/", "navNational"]]
           : [];
@@ -80,7 +85,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 <NavLink
                   key={to}
                   to={to}
-                  end
+                  end={to === "/"}
                   className={({ isActive }) =>
                     `-mb-px border-b-2 py-3 text-sm font-medium ${isActive ? "border-plasma text-ink" : "border-transparent text-muted hover:text-ink"}`
                   }

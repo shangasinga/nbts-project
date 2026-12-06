@@ -38,7 +38,9 @@ service cloud.firestore {
     }
 
     match /units/{id} {
-      allow read: if isAdmin() || isSiteStaff(resource.data.siteId);
+      // Staff everywhere can see bags that are available or moving: that is how requests find blood.
+      allow read: if isAdmin() || isSiteStaff(resource.data.siteId)
+        || (isAnyStaff() && resource.data.status in ['available', 'reserved', 'in_transit']);
       allow delete: if isAdmin();
       // Regional centres create new bags, always in quarantine, at their own site.
       allow create: if isAdmin() || (
@@ -59,6 +61,28 @@ service cloud.firestore {
         && request.resource.data.status in ['available', 'discarded']
         && request.resource.data.updatedBy == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'group', 'updatedAt', 'updatedBy'])
+      ) || (
+        // Supplier: reserve for a request, then dispatch.
+        isSiteStaff(resource.data.siteId)
+        && request.resource.data.updatedBy == request.auth.uid
+        && (
+          (resource.data.status == 'available' && request.resource.data.status == 'reserved'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'requestId', 'updatedAt', 'updatedBy']))
+          || (resource.data.status == 'reserved' && request.resource.data.status == 'in_transit'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'updatedBy']))
+        )
+      ) || (
+        // Requesting site: receive bags in transit, or release reserved bags on cancel.
+        resource.data.requestId is string
+        && isSiteStaff(get(/databases/$(database)/documents/requests/$(resource.data.requestId)).data.requestingSiteId)
+        && request.resource.data.updatedBy == request.auth.uid
+        && (
+          (resource.data.status == 'in_transit' && request.resource.data.status == 'available'
+            && request.resource.data.siteId == get(/databases/$(database)/documents/requests/$(resource.data.requestId)).data.requestingSiteId
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'siteId', 'regionId', 'updatedAt', 'updatedBy']))
+          || (resource.data.status == 'reserved' && request.resource.data.status == 'available'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'updatedBy']))
+        )
       );
     }
 
@@ -89,6 +113,20 @@ service cloud.firestore {
       allow read: if isAdmin() || isSiteStaff(resource.data.siteId);
       allow create: if (isAdmin() || isRegionalStaff(request.resource.data.siteId)) && request.resource.data.by == request.auth.uid;
       allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Blood requests: raised by a site, sent to a supplier site; both can follow and act on it.
+    match /requests/{id} {
+      allow read: if isAdmin()
+        || isSiteStaff(resource.data.requestingSiteId)
+        || (resource.data.supplierSiteId != null && isSiteStaff(resource.data.supplierSiteId));
+      allow create: if (isAdmin() || isSiteStaff(request.resource.data.requestingSiteId))
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.status == 'open';
+      allow update: if isAdmin()
+        || isSiteStaff(resource.data.requestingSiteId)
+        || (resource.data.supplierSiteId != null && isSiteStaff(resource.data.supplierSiteId));
       allow delete: if isAdmin();
     }
 
