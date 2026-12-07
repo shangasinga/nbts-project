@@ -1,0 +1,106 @@
+/*
+  Design tokens.
+  Voice: calm, clinical, operational. Colour is reserved for meaning:
+  - petrol (primary) for structure and actions,
+  - blood (burgundy) only for blood-group marks and critical urgency,
+  - green / amber / slate for stock status and report freshness.
+  Most of the screen stays neutral so the few signals stand out.
+*/
+:root {
+  color-scheme: light;
+
+  /* Neutrals */
+  --bg: #f3f5f6;
+  --surface: #ffffff;
+  --surface-2: #eef1f3;
+  --surface-3: #e4e9ec;
+  --line: #d9dfe3;
+  --line-strong: #bcc6cc;
+  --ink: #142229;
+  --ink-2: #3f4f58;
+  --muted: #687880;
+
+  /* Primary: deep petrol */
+  --primary: #16404f;
+  --primary-hover: #1f5568;
+  --primary-soft: #e2edf0;
+  --on-primary: #ffffff;
+
+  /* Blood accent: used sparingly */
+  --blood: #8e2c38;
+  --blood-soft: #f5e6e8;
+
+  /* Status */
+  --ok: #2c6a4e;
+  --ok-soft: #e3f0e9;
+  --warn: #85570c;
+  --warn-soft: #faefd9;
+  --stale: #56626b;
+  --stale-soft: #eaedf0;
+  --info: #2b5784;
+  --info-soft: #e4ecf5;
+
+  /* Type */
+  --font-sans: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 24px;
+  --fs-2xl: 32px;
+
+  /* Space, radius, elevation */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow-1: 0 1px 2px rgb(20 34 41 / 0.06);
+  --shadow-2: 0 8px 24px rgb(20 34 41 / 0.12);
+  --focus: 0 0 0 3px rgb(31 85 104 / 0.35);
+
+  --content-max: 1360px;
+  --topbar-h: 60px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0f1a1f;
+    --surface: #152329;
+    --surface-2: #1b2c33;
+    --surface-3: #22363e;
+    --line: #2a3f48;
+    --line-strong: #3b525c;
+    --ink: #e6ecef;
+    --ink-2: #b8c4ca;
+    --muted: #8b9aa1;
+
+    --primary: #7fb3c4;
+    --primary-hover: #9ac5d3;
+    --primary-soft: #1d3a45;
+    --on-primary: #0d1d23;
+
+    --blood: #e08b96;
+    --blood-soft: #3a1f24;
+
+    --ok: #86c6a6;
+    --ok-soft: #1c3329;
+    --warn: #e3b964;
+    --warn-soft: #3a2f17;
+    --stale: #a7b2b9;
+    --stale-soft: #253238;
+    --info: #92b6dd;
+    --info-soft: #1c2c3d;
+
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-2: 0 8px 24px rgb(0 0 0 / 0.45);
+    --focus: 0 0 0 3px rgb(127 179 196 / 0.45);
+  }
+}
