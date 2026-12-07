@@ -2,6 +2,10 @@
  * MVP data model (spec §4). One Firestore collection per entity unless noted.
  * Terminology and fields are provisional until reviewed with NBTS (spec §10).
  *
+ * TASK (phase 2 start): add `region` to InventoryRecord, add StockLine and
+ * stockLineId, rename Allocation.sourceInventoryRecordId → stockLineId.
+ * See docs/tasks/phase-2-inventory.md → "The data design for this phase".
+ *
  * Collections:
  *   facilities/{facilityId}
  *   users/{uid}
@@ -179,6 +183,7 @@ export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 /** Recorded as given by an authorised health professional; never computed. */
 export type ClinicalUrgency = "emergency" | "urgent" | "routine";
 
+/** TASK T4.2: add region, itemsSummary and totals (docs/tasks/phase-4-requests.md → Data design). */
 export interface BloodRequest {
   id: string;
   reference: string;

@@ -17,6 +17,7 @@ export interface RouteDef {
 
 export const ROUTES: RouteDef[] = [
   {
+    // TASK T7.1: create src/pages/dashboard.ts and add `mount: mountDashboard` below.
     id: "dashboard",
     label: "Overview",
     icon: "dashboard",
@@ -33,6 +34,7 @@ export const ROUTES: RouteDef[] = [
     ],
   },
   {
+    // TASK T2.4: create src/pages/inventory.ts and add `mount: mountInventory` below.
     id: "inventory",
     label: "Inventory",
     icon: "inventory",
@@ -47,6 +49,7 @@ export const ROUTES: RouteDef[] = [
     ],
   },
   {
+    // TASK T3.1 / T3.2: create src/pages/offline.ts and add `mount: mountOffline` below.
     id: "offline",
     label: "Offline reports",
     icon: "offline",
@@ -62,6 +65,7 @@ export const ROUTES: RouteDef[] = [
     ],
   },
   {
+    // TASK T4.3: create src/pages/requests.ts and add `mount: mountRequests` below.
     id: "requests",
     label: "Requests",
     icon: "requests",
@@ -77,6 +81,7 @@ export const ROUTES: RouteDef[] = [
     ],
   },
   {
+    // TASK T5.3: create src/pages/fulfilment.ts and add `mount: mountFulfilment` below.
     id: "allocations",
     label: "Fulfilment",
     icon: "allocation",
@@ -91,6 +96,7 @@ export const ROUTES: RouteDef[] = [
     ],
   },
   {
+    // TASK T6.2: create src/pages/ussd.ts and add `mount: mountUssd` below.
     id: "ussd",
     label: "USSD simulator",
     icon: "ussd",
@@ -105,6 +111,7 @@ export const ROUTES: RouteDef[] = [
     ],
   },
   {
+    // TASK T5.4: create src/pages/audit.ts and add `mount: mountAudit` below.
     id: "audit",
     label: "Audit",
     icon: "audit",

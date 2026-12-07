@@ -135,6 +135,11 @@ service cloud.firestore {
       allow delete: if false; // deactivate instead
     }
 
+    // TASK T2.6: stockLines, inventoryRecords, inventoryMovements (read in scope, no client writes)
+    // TASK T4.4: bloodRequests (+ items, events), counters
+    // TASK T5.4: auditLog (read for admins/auditors), allocations, deliveries
+    // Each task adds its tests to tests/rules.test.mjs in the same PR.
+
     // ---------- Everything else: closed until its step ----------
 
     match /{document=**} {

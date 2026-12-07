@@ -20,7 +20,7 @@ export const ROLE_HELP: Record<Role, string> = {
   auditor: "Inspects records and audit history. Cannot change anything.",
 };
 
-/** Which roles may open each module. */
+/** Which roles may open each module. TASK T1.1: cover these functions in access.test.ts. */
 const ROUTE_ROLES: Record<string, Role[]> = {
   dashboard: ["facility_user", "regional_reporter", "coordinator", "administrator", "auditor"],
   inventory: ["facility_user", "regional_reporter", "coordinator", "administrator", "auditor"],

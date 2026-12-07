@@ -30,6 +30,9 @@ export const db = initializeFirestore(app, {
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
 });
 
+// TASK T1.2: export `functions` (getFunctions(app, "europe-west1")) and connect
+// its emulator on port 5001 inside the block below.
+
 // Local development against `npm run emulators`.
 export const usingEmulators = import.meta.env.VITE_USE_EMULATORS === "true";
 if (usingEmulators) {
