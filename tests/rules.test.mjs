@@ -38,9 +38,11 @@ const facility = (extra = {}) => ({
 const as = (uid) => env.authenticatedContext(uid, { email: `${uid}@example.test` }).firestore();
 
 before(async () => {
+  // `firebase emulators:exec` sets FIRESTORE_EMULATOR_HOST to the port in firebase.json.
+  const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST ?? "127.0.0.1:8080").split(":");
   env = await initializeTestEnvironment({
     projectId: "demo-nbts-rules",
-    firestore: { rules: readFileSync("firestore.rules", "utf8"), host: "127.0.0.1", port: 8080 },
+    firestore: { rules: readFileSync("firestore.rules", "utf8"), host, port: Number(port) },
   });
 });
 
