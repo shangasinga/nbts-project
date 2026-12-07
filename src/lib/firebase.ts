@@ -34,5 +34,5 @@ export const db = initializeFirestore(app, {
 export const usingEmulators = import.meta.env.VITE_USE_EMULATORS === "true";
 if (usingEmulators) {
   connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
-  connectFirestoreEmulator(db, "127.0.0.1", 8080);
+  connectFirestoreEmulator(db, "127.0.0.1", 8085); // matches firebase.json
 }
