@@ -65,6 +65,10 @@ export function firebase(): Promise<Fb> {
 
 const STARTUP_TIMEOUT_MS = 15000;
 
+/** Where start-up got to, reported if it stalls. */
+let stage: "loading_sdk" | "waiting_auth" | "waiting_profile" = "loading_sdk";
+let target = "unknown";
+
 function describe(err: unknown): string {
   if (err instanceof Error) return err.message;
   return String(err);
@@ -74,18 +78,28 @@ export async function startSession(): Promise<void> {
   // Never leave people on "Loading…" without an explanation.
   const timer = setTimeout(() => {
     if (state.kind === "loading") {
-      set({
-        kind: "error",
-        message:
-          "No answer from Firebase after 15 seconds. Check your internet connection, the values in .env.local, " +
-          "and, if VITE_USE_EMULATORS=true, that `npm run emulators` is running.",
-      });
+      const where = {
+        loading_sdk: "loading the Firebase libraries",
+        waiting_auth: "checking who is signed in (Firebase Auth)",
+        waiting_profile: "reading your profile from Firestore",
+      }[stage];
+      const hint = target.startsWith("emulators")
+        ? "The app is set to use the local emulators (VITE_USE_EMULATORS=true). Start them with `npm run emulators`, or set VITE_USE_EMULATORS=false in .env.local and restart `npm run dev`."
+        : stage === "waiting_profile"
+          ? "Check that a Firestore database exists in this project (Firebase console → Firestore Database → Create database), and close other tabs of the app."
+          : "Check the values in .env.local match Firebase console → Project settings → Your apps.";
+      console.error(`[session] stalled while ${where}; target: ${target}`);
+      set({ kind: "error", message: `Stuck for 15 seconds while ${where}. Connected to: ${target}. ${hint}` });
     }
   }, STARTUP_TIMEOUT_MS);
 
   let fb: Fb;
   try {
     fb = await firebase();
+    target = fb.usingEmulators
+      ? "emulators on this computer (VITE_USE_EMULATORS=true)"
+      : `Firebase project "${String(fb.app.options.projectId ?? "?")}"`;
+    stage = "waiting_auth";
   } catch (err) {
     clearTimeout(timer);
     const message = describe(err);
@@ -104,6 +118,7 @@ export async function startSession(): Promise<void> {
           set({ kind: "signed_out" });
           return;
         }
+        stage = "waiting_profile";
         try {
           watchProfile(fb, user, () => clearTimeout(timer));
         } catch (err) {
