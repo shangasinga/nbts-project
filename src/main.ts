@@ -10,7 +10,7 @@ import { onSession, signOut, startSession, type SessionState } from "./auth/sess
 import { watchFacilities } from "./data/facilities";
 import { canOpen } from "./domain/access";
 import type { AppUser, Facility } from "./domain/types";
-import { mountPending, mountSignIn, mountUnconfigured, splash } from "./pages/auth";
+import { mountPending, mountSignIn, mountStartupError, mountUnconfigured, splash } from "./pages/auth";
 import { placeholderPage } from "./pages/placeholder";
 import { html, mount } from "./ui/html";
 
@@ -95,6 +95,9 @@ function onState(s: SessionState): void {
       return;
     case "unconfigured":
       mountUnconfigured(root, s.message);
+      return;
+    case "error":
+      mountStartupError(root, s.message);
       return;
     case "signed_out":
       mountSignIn(root);

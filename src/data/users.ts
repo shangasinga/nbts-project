@@ -1,3 +1,4 @@
+import { collection, doc, onSnapshot, orderBy, query, serverTimestamp, updateDoc } from "firebase/firestore";
 import type { FirestoreError, QueryDocumentSnapshot, QuerySnapshot } from "firebase/firestore";
 import { firebase } from "../auth/session";
 import type { AppUser } from "../domain/types";
@@ -10,7 +11,6 @@ export function watchUsers(onData: (list: AppUser[]) => void, onError?: (e: Erro
   let cancelled = false;
   void (async () => {
     const fb = await firebase();
-    const { collection, onSnapshot, orderBy, query } = await import("firebase/firestore");
     if (cancelled) return;
     stop = onSnapshot(
       query(collection(fb.db, "users"), orderBy("displayName")),
@@ -27,7 +27,6 @@ export function watchUsers(onData: (list: AppUser[]) => void, onError?: (e: Erro
 /** Administrator sets role, scope and activation. Scope fields that do not apply are cleared. */
 export async function updateUserAccess(uid: string, input: UserScopeInput): Promise<void> {
   const fb = await firebase();
-  const { doc, serverTimestamp, updateDoc } = await import("firebase/firestore");
   const role = input.role;
   await updateDoc(doc(fb.db, "users", uid), {
     role,

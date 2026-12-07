@@ -1,3 +1,4 @@
+import { addDoc, collection, doc, onSnapshot, orderBy, query, serverTimestamp, updateDoc } from "firebase/firestore";
 import type { FirestoreError, QueryDocumentSnapshot, QuerySnapshot } from "firebase/firestore";
 import { firebase } from "../auth/session";
 import type { Facility, FacilityInput } from "../domain/types";
@@ -10,7 +11,6 @@ export function watchFacilities(onData: (list: Facility[]) => void, onError?: (e
   let cancelled = false;
   void (async () => {
     const fb = await firebase();
-    const { collection, onSnapshot, orderBy, query } = await import("firebase/firestore");
     if (cancelled) return;
     stop = onSnapshot(
       query(collection(fb.db, "facilities"), orderBy("name")),
@@ -36,7 +36,6 @@ function clean(input: FacilityInput): FacilityInput {
 
 export async function createFacility(input: FacilityInput): Promise<string> {
   const fb = await firebase();
-  const { addDoc, collection, serverTimestamp } = await import("firebase/firestore");
   const ref = await addDoc(collection(fb.db, "facilities"), {
     ...clean(input),
     lastReportedAt: null,
@@ -48,6 +47,5 @@ export async function createFacility(input: FacilityInput): Promise<string> {
 
 export async function updateFacility(id: string, input: FacilityInput): Promise<void> {
   const fb = await firebase();
-  const { doc, serverTimestamp, updateDoc } = await import("firebase/firestore");
   await updateDoc(doc(fb.db, "facilities", id), { ...clean(input), updatedAt: serverTimestamp() });
 }

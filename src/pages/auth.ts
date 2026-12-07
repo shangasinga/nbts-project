@@ -177,6 +177,30 @@ export function mountUnconfigured(el: HTMLElement, message: string): void {
   );
 }
 
+export function mountStartupError(el: HTMLElement, message: string): void {
+  el.onsubmit = null;
+  mount(
+    el,
+    frame(html`
+      <div class="auth-card">
+        <div>
+          <h2>The app could not start</h2>
+          <p class="lead">Nothing is lost. Fix the cause below, then reload.</p>
+        </div>
+        <p class="notice warn">${message}</p>
+        <ul class="hint" style="margin:0;padding-left:1.2em">
+          <li>Open the browser console (Option+Cmd+J) for details.</li>
+          <li>After changing <code>.env.local</code>, stop and restart <code>npm run dev</code>.</li>
+        </ul>
+        <button class="btn btn-primary" data-reload>Reload</button>
+      </div>
+    `),
+  );
+  el.onclick = (e) => {
+    if ((e.target as HTMLElement).closest("[data-reload]")) location.reload();
+  };
+}
+
 export function splash(): SafeHtml {
   return html`<div class="splash">Loading…</div>`;
 }
