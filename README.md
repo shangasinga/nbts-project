@@ -26,6 +26,24 @@ To work against local emulators instead of your live project:
 npm run emulators
 ```
 
+## First administrator
+
+Every new account starts with no role. For the very first administrator:
+
+1. Run the app and create an account on the sign-in page ("Request one").
+2. In the Firebase console, open Firestore → `users` → your document.
+3. Set `role` to `administrator` and `active` to `true`.
+
+From then on, assign roles from **Administration → Users** in the app.
+
+## Test the security rules
+
+Needs the Firebase CLI and Java 11+.
+
+```bash
+npm run test:rules   # starts the Firestore emulator, runs tests/rules.test.mjs
+```
+
 ## Deploy
 
 ```bash
@@ -34,16 +52,22 @@ firebase use --add   # pick your Firebase project
 npm run deploy       # builds, then deploys Hosting and Firestore rules
 ```
 
+Enable **Email/Password** in Firebase console → Authentication → Sign-in method first.
+
 ## Project layout
 
 ```
 src/
-  app/        shell, routes, product name
-  domain/     data model types (spec §4)
+  app/        shell, routes, page contract, product name
+  auth/       session: sign-in state and the user's profile
+  data/       Firestore reads and writes, one file per collection
+  domain/     data model types (spec §4), access rules, validation
   lib/        Firebase initialisation
   pages/      one module per page
   styles/     design tokens, base and component styles
   ui/         safe HTML templating and icons
+tests/
+  rules.test.mjs  Firestore security rule tests
 docs/
   build-plan.md   the step-by-step plan and the rules every step keeps
 ```

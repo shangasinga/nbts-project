@@ -1,141 +1,141 @@
 rules_version = '2';
 
-// Who can do what (slices 2-3):
-// - Everyone signed in reads regions and sites.
-// - National admins read and write everything (including loading demo data).
-// - Site staff (lab_tech, regional_staff) read their own site's bags and can only
-//   move an available bag to issued or discarded, plus write the matching event.
-// - Profiles (users) are still created by hand in the console.
+// Access model (spec §5), enforced on the server.
+//
+// - Every account has a profile in users/{uid}. A new profile starts with no
+//   role and inactive; it grants nothing until an administrator assigns a
+//   role and scope.
+// - Scope: facility users act for one facility; regional reporters for their
+//   regions; coordinators and auditors for their regions, or nationally when
+//   no region is set; administrators nationally.
+// - Collections for later steps are closed until their step adds rules.
+//   Allocations, movements, deliveries and the audit log will only ever be
+//   written by Cloud Functions (Admin SDK bypasses these rules).
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ---------- Who is calling ----------
+
     function signedIn() { return request.auth != null; }
-    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
-    function isAdmin() { return signedIn() && me().role == 'national_admin'; }
-    function isRegionalStaff(siteId) {
-      return signedIn() && me().role == 'regional_staff' && me().siteId == siteId;
+    function profilePath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function me() { return get(profilePath()).data; }
+    function isActive() {
+      return signedIn() && exists(profilePath()) && me().active == true && me().role != null;
     }
-    function isAnyStaff() {
-      return signedIn() && me().role in ['lab_tech', 'regional_staff', 'national_admin'];
+    function hasRole(r) { return isActive() && me().role == r; }
+    function isAdmin() { return hasRole('administrator'); }
+    function isAuditor() { return hasRole('auditor'); }
+
+    // ---------- Reference values ----------
+
+    function regions() {
+      return ['Adamaoua', 'Centre', 'Est', 'Extrême-Nord', 'Littoral',
+              'Nord', 'Nord-Ouest', 'Ouest', 'Sud', 'Sud-Ouest'];
     }
-    function isSiteStaff(siteId) {
-      return signedIn() && me().role in ['lab_tech', 'regional_staff'] && me().siteId == siteId;
+    function roles() {
+      return ['facility_user', 'regional_reporter', 'coordinator', 'administrator', 'auditor'];
+    }
+    function facilityTypes() {
+      return ['national_centre', 'regional_centre', 'regional_hospital',
+              'district_hospital', 'health_centre'];
+    }
+
+    // ---------- Users ----------
+
+    function validNewProfile(uid) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'facilityId',
+                               'regions', 'active', 'createdAt', 'updatedAt'])
+        && d.uid == uid
+        && d.email == request.auth.token.email
+        && d.displayName is string && d.displayName.size() <= 120
+        && d.role == null
+        && d.facilityId == null
+        && d.regions == []
+        && d.active == false
+        && d.createdAt == request.time
+        && d.updatedAt == request.time;
+    }
+
+    function validAccess(d) {
+      return (d.role == null || d.role in roles())
+        && (d.facilityId == null || d.facilityId is string)
+        && d.regions is list && d.regions.size() <= 10
+        && d.regions.toSet().difference(regions().toSet()).size() == 0
+        && d.active is bool
+        && (d.active == false || d.role != null)
+        && (d.role != 'facility_user' || d.facilityId is string)
+        && (d.role != 'regional_reporter' || d.regions.size() > 0);
+    }
+
+    function adminUpdatesAccess(uid) {
+      let d = request.resource.data;
+      let changed = d.diff(resource.data).affectedKeys();
+      return isAdmin()
+        && changed.hasOnly(['role', 'facilityId', 'regions', 'active', 'updatedAt'])
+        && d.updatedAt == request.time
+        && validAccess(d)
+        // An administrator cannot lock themselves out.
+        && (uid != request.auth.uid || (d.role == 'administrator' && d.active == true));
+    }
+
+    function selfUpdatesName(uid) {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return signedIn() && request.auth.uid == uid
+        && changed.hasOnly(['displayName', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 120;
     }
 
     match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow write: if false;
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin() || isAuditor());
+      allow list: if isAdmin() || isAuditor();
+      allow create: if signedIn() && request.auth.uid == uid && validNewProfile(uid);
+      allow update: if adminUpdatesAccess(uid) || selfUpdatesName(uid);
+      allow delete: if false; // deactivate instead, so history keeps its actors
     }
 
-    match /regions/{id} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
+    // ---------- Facilities ----------
+
+    function validFacility(d) {
+      return d.name is string && d.name.size() >= 3 && d.name.size() <= 120
+        && d.type in facilityTypes()
+        && d.region in regions()
+        && d.department is string && d.department.size() > 0 && d.department.size() <= 80
+        && d.healthDistrict is string && d.healthDistrict.size() > 0 && d.healthDistrict.size() <= 80
+        && d.connectivity in ['online', 'offline_template']
+        && (d.connectivity == 'online'
+            ? d.reportingViaFacilityId == null
+            : (d.reportingViaFacilityId is string
+               && exists(/databases/$(database)/documents/facilities/$(d.reportingViaFacilityId))))
+        && d.reportingIntervalDays is int
+        && d.reportingIntervalDays >= 1 && d.reportingIntervalDays <= 90
+        && d.active is bool;
     }
 
-    match /sites/{id} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
-    }
-
-    match /units/{id} {
-      // Staff everywhere can see bags that are available or moving: that is how requests find blood.
-      allow read: if isAdmin() || isSiteStaff(resource.data.siteId)
-        || (isAnyStaff() && resource.data.status in ['available', 'reserved', 'in_transit']);
-      allow delete: if isAdmin();
-      // Regional centres create new bags, always in quarantine, at their own site.
-      allow create: if isAdmin() || (
-        isRegionalStaff(request.resource.data.siteId)
-        && request.resource.data.status == 'quarantine'
-        && request.resource.data.updatedBy == request.auth.uid
-      );
-      allow update: if isAdmin() || (
-        isSiteStaff(resource.data.siteId)
-        && resource.data.status == 'available'
-        && request.resource.data.status in ['issued', 'discarded']
-        && request.resource.data.updatedBy == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'updatedBy'])
-      ) || (
-        // Regional centre lab: release or discard a bag in quarantine after testing.
-        isRegionalStaff(resource.data.siteId)
-        && resource.data.status == 'quarantine'
-        && request.resource.data.status in ['available', 'discarded']
-        && request.resource.data.updatedBy == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'group', 'updatedAt', 'updatedBy'])
-      ) || (
-        // Supplier: reserve for a request, then dispatch.
-        isSiteStaff(resource.data.siteId)
-        && request.resource.data.updatedBy == request.auth.uid
-        && (
-          (resource.data.status == 'available' && request.resource.data.status == 'reserved'
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'requestId', 'updatedAt', 'updatedBy']))
-          || (resource.data.status == 'reserved' && request.resource.data.status == 'in_transit'
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'updatedBy']))
-        )
-      ) || (
-        // Requesting site: receive bags in transit, or release reserved bags on cancel.
-        resource.data.requestId is string
-        && isSiteStaff(get(/databases/$(database)/documents/requests/$(resource.data.requestId)).data.requestingSiteId)
-        && request.resource.data.updatedBy == request.auth.uid
-        && (
-          (resource.data.status == 'in_transit' && request.resource.data.status == 'available'
-            && request.resource.data.siteId == get(/databases/$(database)/documents/requests/$(resource.data.requestId)).data.requestingSiteId
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'siteId', 'regionId', 'updatedAt', 'updatedBy']))
-          || (resource.data.status == 'reserved' && request.resource.data.status == 'available'
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'updatedBy']))
-        )
-      );
-    }
-
-    match /events/{id} {
-      allow read: if isAdmin() || isSiteStaff(resource.data.siteId);
-      allow create: if signedIn()
-        && request.resource.data.by == request.auth.uid
-        && (isAdmin() || isSiteStaff(request.resource.data.siteId));
-      allow update, delete: if false; // the audit trail is append-only
-    }
-
-    // National donor registry: every staff member can look a donor up;
-    // only regional centres (and admins) register or update donors.
-    match /donors/{id} {
-      allow read: if isAnyStaff();
-      allow create: if isAdmin() || (
-        isRegionalStaff(request.resource.data.siteId) && request.resource.data.createdBy == request.auth.uid
-      );
-      allow update: if isAdmin() || (
-        signedIn() && me().role == 'regional_staff'
-        && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['lastDonationAt', 'donations', 'deferredUntil', 'deferralReason', 'group'])
-      );
-      allow delete: if isAdmin();
-    }
-
-    match /donations/{id} {
-      allow read: if isAdmin() || isSiteStaff(resource.data.siteId);
-      allow create: if (isAdmin() || isRegionalStaff(request.resource.data.siteId)) && request.resource.data.by == request.auth.uid;
-      allow update: if false;
-      allow delete: if isAdmin();
-    }
-
-    // Blood requests: raised by a site, sent to a supplier site; both can follow and act on it.
-    match /requests/{id} {
-      allow read: if isAdmin()
-        || isSiteStaff(resource.data.requestingSiteId)
-        || (resource.data.supplierSiteId != null && isSiteStaff(resource.data.supplierSiteId));
-      allow create: if (isAdmin() || isSiteStaff(request.resource.data.requestingSiteId))
-        && request.resource.data.createdBy == request.auth.uid
-        && request.resource.data.status == 'open';
+    match /facilities/{facilityId} {
+      // The registry (names and locations, no stock) is shared with every active user
+      // so requests and reports can name origin and destination facilities.
+      allow read: if isActive();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+             'name', 'type', 'region', 'department', 'healthDistrict', 'connectivity',
+             'reportingViaFacilityId', 'reportingIntervalDays', 'active',
+             'lastReportedAt', 'createdAt', 'updatedAt'])
+        && validFacility(request.resource.data)
+        && request.resource.data.lastReportedAt == null
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
       allow update: if isAdmin()
-        || isSiteStaff(resource.data.requestingSiteId)
-        || (resource.data.supplierSiteId != null && isSiteStaff(resource.data.supplierSiteId));
-      allow delete: if isAdmin();
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+             'name', 'type', 'region', 'department', 'healthDistrict', 'connectivity',
+             'reportingViaFacilityId', 'reportingIntervalDays', 'active', 'updatedAt'])
+        && validFacility(request.resource.data)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false; // deactivate instead
     }
 
-    match /testResults/{id} {
-      allow read: if isAdmin() || isSiteStaff(resource.data.siteId);
-      allow create: if (isAdmin() || isRegionalStaff(request.resource.data.siteId)) && request.resource.data.by == request.auth.uid;
-      allow update: if false; // results are never edited, only added
-      allow delete: if isAdmin();
-    }
+    // ---------- Everything else: closed until its step ----------
 
     match /{document=**} {
       allow read, write: if false;

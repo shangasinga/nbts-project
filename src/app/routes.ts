@@ -1,4 +1,6 @@
 import type { IconName } from "../ui/icons";
+import type { PageMount } from "./page";
+import { mountAdmin } from "../pages/admin";
 
 export interface RouteDef {
   id: string;
@@ -9,6 +11,8 @@ export interface RouteDef {
   /** Build step that delivers this module (see docs/build-plan.md). */
   step: number;
   plan: string[];
+  /** Real page once built; otherwise the placeholder lists what is coming. */
+  mount?: PageMount;
 }
 
 export const ROUTES: RouteDef[] = [
@@ -121,6 +125,7 @@ export const ROUTES: RouteDef[] = [
       "Roles: facility user, regional reporter, coordinator, administrator, auditor",
       "Scopes: own facility, one or more regions, or national",
     ],
+    mount: mountAdmin,
   },
 ];
 

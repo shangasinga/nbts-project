@@ -71,7 +71,20 @@ export interface Facility {
   reportingIntervalDays: number;
   lastReportedAt: Timestamp | null;
   active: boolean;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
 }
+
+/** Fields an administrator edits; the rest are maintained by the system. */
+export type FacilityInput = Omit<Facility, "id" | "lastReportedAt" | "createdAt" | "updatedAt">;
+
+export const FACILITY_TYPES: Record<FacilityType, string> = {
+  national_centre: "National transfusion centre",
+  regional_centre: "Regional transfusion centre",
+  regional_hospital: "Regional hospital",
+  district_hospital: "District hospital",
+  health_centre: "Health centre",
+};
 
 export type Role =
   | "facility_user"
@@ -84,12 +97,15 @@ export interface AppUser {
   uid: string;
   displayName: string;
   email: string;
-  role: Role;
+  /** null until an administrator assigns a role. */
+  role: Role | null;
   /** facility_user: own facility. */
   facilityId: string | null;
   /** regional_reporter / coordinator: regions they may act on. Empty = national. */
   regions: Region[];
   active: boolean;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
 }
 
 /* ---------- Inventory ---------- */
