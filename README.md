@@ -72,4 +72,4 @@ docs/
   build-plan.md   the step-by-step plan and the rules every step keeps
 ```
 
-The build is done in steps; see [`docs/build-plan.md`](docs/build-plan.md).
+Work is tracked task by task in [`docs/TASKS.md`](docs/TASKS.md); background in [`docs/build-plan.md`](docs/build-plan.md).
