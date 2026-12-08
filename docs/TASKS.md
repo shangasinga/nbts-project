@@ -2,7 +2,9 @@
 
 Owner of every task: **you**. Reviewer: **Claude**.
 
-**Start by reading [`docs/CODEBASE.md`](CODEBASE.md)**: how the app starts, how
+**New to this kind of code? Take the [learning path](learn/README.md) first** (why the architecture is this way, how each part works, compared with React, plus exercises).
+
+Then read [`docs/CODEBASE.md`](CODEBASE.md): how the app starts, how
 a page works, and which existing file to copy for each kind of work. Then take
 the tasks in order. Each one has a detailed guide (linked per phase) with:
 *Read first* (exact files), *Start here* (the file to create or open),
